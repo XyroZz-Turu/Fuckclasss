@@ -11,14 +11,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Cari folder proyek
+      - name: Siapkan proyek
         id: root
         run: |
-          FILE=$(find . -name settings.gradle.kts -not -path './.git/*' | head -n 1)
-          if [ -z "$FILE" ]; then
-            echo "settings.gradle.kts tidak ditemukan di repo ini"
-            exit 1
+          if [ -z "$(find . -name settings.gradle.kts -not -path './.git/*' | head -n 1)" ]; then
+            ZIP=$(find . -iname 'FuckClass-Source*.zip' -not -path './.git/*' | head -n 1)
+            if [ -z "$ZIP" ]; then
+              echo "Tidak ada settings.gradle.kts dan tidak ada FuckClass-Source.zip di repo. Upload zip source dulu."
+              exit 1
+            fi
+            echo "Ekstrak $ZIP"
+            mkdir -p _project
+            unzip -q "$ZIP" -d _project
           fi
+          FILE=$(find . -name settings.gradle.kts -not -path './.git/*' | head -n 1)
           DIR=$(dirname "$FILE")
           echo "Folder proyek: $DIR"
           echo "dir=$DIR" >> "$GITHUB_OUTPUT"
