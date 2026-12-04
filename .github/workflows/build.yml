@@ -11,6 +11,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Cari folder proyek
+        id: root
+        run: |
+          FILE=$(find . -name settings.gradle.kts -not -path './.git/*' | head -n 1)
+          if [ -z "$FILE" ]; then
+            echo "settings.gradle.kts tidak ditemukan di repo ini"
+            exit 1
+          fi
+          DIR=$(dirname "$FILE")
+          echo "Folder proyek: $DIR"
+          echo "dir=$DIR" >> "$GITHUB_OUTPUT"
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -21,9 +33,11 @@ jobs:
           gradle-version: current
 
       - name: Build plugin
+        working-directory: ${{ steps.root.outputs.dir }}
         run: gradle build --no-daemon
 
       - name: Generate resource pack
+        working-directory: ${{ steps.root.outputs.dir }}
         run: |
           pip install pillow numpy
           python3 tools/generate_pack.py
@@ -39,10 +53,10 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: FuckClass-jar
-          path: build/libs/*.jar
+          path: ${{ steps.root.outputs.dir }}/build/libs/*.jar
 
       - name: Upload resource pack
         uses: actions/upload-artifact@v4
         with:
           name: FuckClass-ResourcePack
-          path: FuckClass-ResourcePack.zip
+          path: ${{ steps.root.outputs.dir }}/FuckClass-ResourcePack.zip
