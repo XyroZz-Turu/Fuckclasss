@@ -11,6 +11,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Siapkan proyek
+        run: |
+          # Kalau file proyek ada di subfolder (mis. _project/), salin ke root supaya gradle & tools ketemu
+          if [ ! -f build.gradle.kts ]; then
+            f=$(find . -maxdepth 3 -name build.gradle.kts -not -path './.git/*' | head -n1)
+            if [ -z "$f" ]; then echo "build.gradle.kts tidak ketemu"; ls -R | head -50; exit 1; fi
+            d=$(dirname "$f")
+            echo "Proyek ada di $d, disalin ke root"
+            cp -a "$d"/. .
+          fi
+          ls
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
