@@ -11,24 +11,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Siapkan proyek
-        id: root
-        run: |
-          if [ -z "$(find . -name settings.gradle.kts -not -path './.git/*' | head -n 1)" ]; then
-            ZIP=$(find . -iname 'FuckClass-Source*.zip' -not -path './.git/*' | head -n 1)
-            if [ -z "$ZIP" ]; then
-              echo "Tidak ada settings.gradle.kts dan tidak ada FuckClass-Source.zip di repo. Upload zip source dulu."
-              exit 1
-            fi
-            echo "Ekstrak $ZIP"
-            mkdir -p _project
-            unzip -q "$ZIP" -d _project
-          fi
-          FILE=$(find . -name settings.gradle.kts -not -path './.git/*' | head -n 1)
-          DIR=$(dirname "$FILE")
-          echo "Folder proyek: $DIR"
-          echo "dir=$DIR" >> "$GITHUB_OUTPUT"
-
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -36,16 +18,14 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: current
+          gradle-version: current   # Gradle terbaru (butuh yang support Java 25)
 
       - name: Build plugin
-        working-directory: ${{ steps.root.outputs.dir }}
         run: gradle build --no-daemon
 
       - name: Generate resource pack
-        working-directory: ${{ steps.root.outputs.dir }}
         run: |
-          pip install pillow numpy
+          pip install pillow numpy scipy
           python3 tools/generate_pack.py
           cd resourcepack
           zip -qr ../FuckClass-ResourcePack.zip pack.mcmeta assets
@@ -59,10 +39,11 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: FuckClass-jar
-          path: ${{ steps.root.outputs.dir }}/build/libs/*.jar
+          path: build/libs/*.jar
 
       - name: Upload resource pack
         uses: actions/upload-artifact@v4
         with:
           name: FuckClass-ResourcePack
-          path: ${{ steps.root.outputs.dir }}/FuckClass-ResourcePack.zip
+          path: FuckClass-ResourcePack.zip
+          
