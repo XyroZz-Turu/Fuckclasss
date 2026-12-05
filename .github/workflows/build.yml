@@ -13,7 +13,12 @@ jobs:
 
       - name: Siapkan proyek
         run: |
-          # Kalau file proyek ada di subfolder (mis. _project/), salin ke root supaya gradle & tools ketemu
+          # 1) Kalau source masih berupa zip di root repo, ekstrak dulu (jangan timpa folder .github)
+          if [ ! -f build.gradle.kts ] && [ -f FuckClass-Source.zip ]; then
+            echo "Ekstrak FuckClass-Source.zip"
+            unzip -q -o FuckClass-Source.zip -x '.github/*' '__MACOSX/*'
+          fi
+          # 2) Kalau masih di subfolder, salin ke root
           if [ ! -f build.gradle.kts ]; then
             f=$(find . -maxdepth 3 -name build.gradle.kts -not -path './.git/*' | head -n1)
             if [ -z "$f" ]; then echo "build.gradle.kts tidak ketemu"; ls -R | head -50; exit 1; fi
