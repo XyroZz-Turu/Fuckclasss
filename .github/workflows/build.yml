@@ -13,9 +13,10 @@ jobs:
 
       - name: Siapkan proyek
         run: |
-          # 1) Kalau source masih berupa zip di root repo, ekstrak dulu (jangan timpa folder .github)
-          if [ ! -f build.gradle.kts ] && [ -f FuckClass-Source.zip ]; then
-            echo "Ekstrak FuckClass-Source.zip"
+          # 1) Kalau ada FuckClass-Source.zip di root repo, SELALU ekstrak dan timpa file lama (sebelumnya dilewati kalau build.gradle.kts sudah ada,
+          #    jadi zip baru tidak pernah terpakai dan jar yang jalan tetap versi lama). Jangan timpa folder .github.
+          if [ -f FuckClass-Source.zip ]; then
+            echo "Ekstrak FuckClass-Source.zip (timpa file lama)"
             unzip -q -o FuckClass-Source.zip -x '.github/*' '__MACOSX/*'
           fi
           # 2) Kalau masih di subfolder, salin ke root
