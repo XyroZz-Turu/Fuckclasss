@@ -15,8 +15,14 @@ jobs:
       - name: Extract
         run: unzip -o "$(ls CanonAnarcy-v*.zip | sort -V | tail -1)"
       - name: Build
-        run: gradle build --stacktrace
         working-directory: CanonAnarcy
+        run: |
+          for i in 1 2 3 4 5; do
+            gradle build && exit 0
+            echo "Percobaan $i gagal, tunggu $((i*45)) detik lalu ulang"
+            sleep $((i*45))
+          done
+          exit 1
       - uses: actions/upload-artifact@v4
         with:
           name: CanonAnarcy-jar
